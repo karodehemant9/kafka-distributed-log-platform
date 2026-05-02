@@ -14,7 +14,8 @@ module.exports = {
 
     CONSUMER_GROUPS: {
 
-        PROCESSOR: "log-processors"
+        PROCESSOR: "log-processors",
+        RETRY: "retry-workers"
     },
 
 
