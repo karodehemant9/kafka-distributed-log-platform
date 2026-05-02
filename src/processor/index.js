@@ -1,13 +1,18 @@
 const consumer =
     require("./consumer");
 
-const logger =
+const retryProducer =
     require(
-        "../shared/logger"
+        "./retry-producer"
     );
 
 const processEvent =
     require("./handler");
+
+const logger =
+    require(
+        "../shared/logger"
+    );
 
 const {
     TOPICS
@@ -20,88 +25,133 @@ async function start() {
 
     await consumer.connect();
 
+    await retryProducer.connect();
+
+
     logger.info(
-        "Consumer connected"
+        "Processor connected"
     );
 
 
     await consumer.subscribe({
 
         topic:
-            TOPICS.RAW_LOGS,
+            TOPICS
+                .RAW_LOGS,
 
-        fromBeginning: true
+        fromBeginning:
+            true
     });
 
 
     await consumer.run({
 
-        autoCommit: false,
+        autoCommit:
+            false,
 
 
         eachMessage:
+
             async ({
                 topic,
                 partition,
                 message
             }) => {
 
+                const event =
+                    JSON.parse(
+
+                        message
+                            .value
+                            .toString()
+                    );
+
                 try {
-
-                    const event =
-                        JSON.parse(
-
-                            message
-                                .value
-                                .toString()
-                        );
-
 
                     await processEvent(
                         event
                     );
 
 
-                    await consumer.commitOffsets([
+                    await consumer
+                        .commitOffsets([
 
-                        {
+                            {
 
-                            topic,
+                                topic,
 
-                            partition,
+                                partition,
 
-                            offset:
+                                offset:
 
-                                (
-                                    Number(
-                                        message.offset
-                                    ) + 1
-                                ).toString()
-                        }
-                    ]);
-
-
-                    logger.info({
-
-                        message:
-                            "Offset committed",
-
-                        offset:
-                            message.offset
-                    });
+                                    (
+                                        Number(
+                                            message.offset
+                                        ) + 1
+                                    )
+                                    .toString()
+                            }
+                        ]);
 
                 } catch (
                     error
                 ) {
 
-                    logger.error({
+                    logger.warn({
 
                         message:
-                            "Processing failed",
+                            "Sending to retry",
 
-                        error:
-                            error.message
+                        eventId:
+                            event.eventId
                     });
+
+
+                    await retryProducer
+                        .send({
+
+                            topic:
+                                TOPICS
+                                    .RETRY_LOGS,
+
+                            messages: [
+
+                                {
+
+                                    key:
+                                        event
+                                            .serviceName,
+
+                                    value:
+
+                                        JSON
+                                            .stringify(
+                                                event
+                                            )
+                                }
+                            ]
+                        });
+
+
+                    await consumer
+                        .commitOffsets([
+
+                            {
+
+                                topic,
+
+                                partition,
+
+                                offset:
+
+                                    (
+                                        Number(
+                                            message.offset
+                                        ) + 1
+                                    )
+                                    .toString()
+                            }
+                        ]);
                 }
             }
     });

@@ -1,6 +1,6 @@
-require("dotenv").config();
+const { Kafka, logLevel } = require("kafkajs");
 
-const { Kafka } = require("kafkajs");
+require("dotenv").config();
 
 
 module.exports = new Kafka({
@@ -10,5 +10,7 @@ module.exports = new Kafka({
     brokers: [
 
         process.env.KAFKA_BROKER
-    ]
+    ],
+
+    logLevel: logLevel.NOTHING
 });

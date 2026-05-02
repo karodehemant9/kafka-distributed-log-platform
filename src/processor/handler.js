@@ -37,10 +37,19 @@ async function processEvent(
     );
 
 
+    if (
+        Math.random() < 0.3
+    ) {
+
+        throw new Error(
+            "Temporary failure"
+        );
+    }
+    
     logger.info({
 
         message:
-            "Processed successfully",
+            "Business logic succeeded",
 
         eventId:
             event.eventId,
