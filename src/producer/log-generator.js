@@ -1,0 +1,43 @@
+const { v4: uuid } = require("uuid");
+
+const {
+    SERVICES,
+    LOG_LEVELS
+} = require("../shared/constants");
+
+
+function randomFrom(array) {
+
+    const index = Math.floor(
+
+        Math.random() * array.length
+    );
+
+    return array[index];
+}
+
+
+function generateLog() {
+
+    return {
+
+        eventId: uuid(),
+
+        timestamp: new Date().toISOString(),
+
+        serviceName: randomFrom(
+            SERVICES
+        ),
+
+        level: randomFrom(
+            LOG_LEVELS
+        ),
+
+        message: "Application log generated",
+
+        retryCount: 0
+    };
+}
+
+
+module.exports = generateLog;
