@@ -1,40 +1,20 @@
 module.exports = {
+  TOPICS: {
+    RAW_LOGS: "logs.raw",
 
-    TOPICS: {
+    PROCESSED_LOGS: "logs.processed",
 
-        RAW_LOGS: "logs.raw",
+    RETRY_LOGS: "logs.retry",
 
-        PROCESSED_LOGS: "logs.processed",
+    DLQ_LOGS: "logs.dlq",
+  },
 
-        RETRY_LOGS: "logs.retry",
+  CONSUMER_GROUPS: {
+    PROCESSOR: "log-processors",
+    RETRY: "retry-workers",
+  },
 
-        DLQ_LOGS: "logs.dlq"
-    },
+  SERVICES: ["auth-service", "payment-service", "order-service"],
 
-
-    CONSUMER_GROUPS: {
-
-        PROCESSOR: "log-processors",
-        RETRY: "retry-workers"
-    },
-
-
-    SERVICES: [
-
-        "auth-service",
-
-        "payment-service",
-
-        "order-service"
-    ],
-
-
-    LOG_LEVELS: [
-
-        "INFO",
-
-        "WARN",
-
-        "ERROR"
-    ]
+  LOG_LEVELS: ["INFO", "WARN", "ERROR"],
 };

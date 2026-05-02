@@ -1,7 +1,3 @@
-const kafka =
-    require(
-        "../shared/kafka-client"
-    );
+const kafka = require("../shared/kafka-client");
 
-module.exports =
-    kafka.producer();
+module.exports = kafka.producer();

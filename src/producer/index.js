@@ -1,88 +1,52 @@
-const producer = require(
-    "./producer"
-);
+const producer = require("./producer");
 
-const logger = require(
-    "../shared/logger"
-);
+const logger = require("../shared/logger");
 
-const generateLog = require(
-    "./log-generator"
-);
+const generateLog = require("./log-generator");
 
-const {
-    TOPICS
-} = require(
-    "../shared/constants"
-);
+const registerShutdown = require("../shared/graceful-shutdown");
 
+const { TOPICS } = require("../shared/constants");
 
 async function start() {
+  try {
+    await producer.connect();
 
-    try {
+    registerShutdown("Producer", producer);
+    logger.info("Producer connected");
 
-        await producer.connect();
+    setInterval(
+      async () => {
+        const event = generateLog();
 
-        logger.info(
-            "Producer connected"
-        );
+        await producer.send({
+          topic: TOPICS.RAW_LOGS,
 
+          messages: [
+            {
+              key: event.serviceName,
 
-        setInterval(
-
-            async () => {
-
-                const event =
-                    generateLog();
-
-
-                await producer.send({
-
-                    topic:
-                        TOPICS.RAW_LOGS,
-
-
-                    messages: [
-
-                        {
-
-                            key:
-                                event.serviceName,
-
-                            value:
-                                JSON.stringify(
-                                    event
-                                )
-                        }
-                    ]
-                });
-
-
-                logger.info({
-
-                    message:
-                        "Event published",
-
-                    event
-                });
-
+              value: JSON.stringify(event),
             },
-
-            1000
-        );
-
-    } catch (error) {
-
-        logger.error({
-
-            message:
-                "Producer failed",
-
-            error:
-                error.message
+          ],
         });
-    }
-}
 
+        logger.info({
+          message: "Event published",
+
+          event,
+        });
+      },
+
+      1000,
+    );
+  } catch (error) {
+    logger.error({
+      message: "Producer failed",
+
+      error: error.message,
+    });
+  }
+}
 
 start();

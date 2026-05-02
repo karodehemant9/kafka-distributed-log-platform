@@ -1,9 +1,7 @@
-const kafka = require(
-    "../shared/kafka-client"
-);
+const { Partitioners } = require("kafkajs");
 
+const kafka = require("../shared/kafka-client");
 
-const producer = kafka.producer();
-
-
-module.exports = producer;
+module.exports = kafka.producer({
+  createPartitioner: Partitioners.LegacyPartitioner,
+});

@@ -1,20 +1,7 @@
-const kafka =
-    require(
-        "../shared/kafka-client"
-    );
+const kafka = require("../shared/kafka-client");
 
-const {
-    CONSUMER_GROUPS
-} = require(
-    "../shared/constants"
-);
+const { CONSUMER_GROUPS } = require("../shared/constants");
 
-
-module.exports =
-    kafka.consumer({
-
-        groupId:
-
-            CONSUMER_GROUPS
-                .RETRY
-    });
+module.exports = kafka.consumer({
+  groupId: CONSUMER_GROUPS.RETRY,
+});
