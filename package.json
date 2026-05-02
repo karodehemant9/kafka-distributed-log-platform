@@ -6,7 +6,8 @@
 
   "scripts": {
     "producer": "node src/producer/index.js",
-    "producer:dev": "nodemon src/producer/index.js"
+    "producer:dev": "nodemon src/producer/index.js",
+    "processor": "node src/processor/index.js"
   },
 
   "dependencies": {

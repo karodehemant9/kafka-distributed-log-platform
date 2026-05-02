@@ -12,6 +12,12 @@ module.exports = {
     },
 
 
+    CONSUMER_GROUPS: {
+
+        PROCESSOR: "log-processors"
+    },
+
+
     SERVICES: [
 
         "auth-service",

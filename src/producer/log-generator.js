@@ -1,9 +1,15 @@
 const { v4: uuid } = require("uuid");
 
-const {
-    SERVICES,
-    LOG_LEVELS
-} = require("../shared/constants");
+const constants = require(
+    "../shared/constants"
+);
+
+
+const SERVICES =
+    constants.SERVICES;
+
+const LOG_LEVELS =
+    constants.LOG_LEVELS;
 
 
 function randomFrom(array) {
@@ -23,21 +29,27 @@ function generateLog() {
 
         eventId: uuid(),
 
-        timestamp: new Date().toISOString(),
+        timestamp:
+            new Date()
+                .toISOString(),
 
-        serviceName: randomFrom(
-            SERVICES
-        ),
+        serviceName:
+            randomFrom(
+                SERVICES
+            ),
 
-        level: randomFrom(
-            LOG_LEVELS
-        ),
+        level:
+            randomFrom(
+                LOG_LEVELS
+            ),
 
-        message: "Application log generated",
+        message:
+            "Application log generated",
 
         retryCount: 0
     };
 }
 
 
-module.exports = generateLog;
+module.exports =
+    generateLog;
